@@ -1,0 +1,17 @@
+node_modules/
+data/
+HomePod.exe
+*.wav
+*.log
+.claude/
+
+# old Python and AirSend experiments, kept on this PC only
+.venv/
+__pycache__/
+/a/
+/b/
+/c/
+/gui/
+/scripts/
+/setup.ps1
+/HomePod.cmd

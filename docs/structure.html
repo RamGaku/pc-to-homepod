@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>홈팟 전송 구조</title>
+<meta name="claude:search" content="Windows PC 소리를 HomePod mini 스테레오 페어로 보내는 프로그램의 구조도. 하드웨어 연결, 소리가 지나가는 단계, 구간별 프로토콜과 사용 기술을 한 페이지에 보여 준다. 흰 바탕에 빨간 소리 경로를 그린 아키텍처 다이어그램.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#8cc4de);--panel:light-dark(#e3ecf0,#1b2a32);--box:light-dark(#fff,#10191e);--soft:light-dark(#4d5a61,#a9b8bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+section{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*{max-width:1080px;margin-inline:auto}
+section:first-of-type{padding-top:0}.tab{display:block;background:var(--red);width:56px;height:16px;margin:0 0 24px max(5vw,16px)}
+h1,h2{font-family:"Source Serif 4","Noto Serif KR",serif;font-weight:600;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px);margin-block:0 12px}h2{font-size:28px;margin-block:0 10px}
+p{margin-block:0 20px}p>span{display:block;max-width:66ch}
+.shade{background:var(--panel)}
+.scroll{overflow-x:auto}figure{margin-block:0}svg{display:block;width:100%;min-width:660px;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 14px 8px 0}
+td{border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:11px 14px 11px 0;vertical-align:top}td:first-child{font-weight:600}
+code{font:14px Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 0 3px 6em}.stack td::before{content:attr(data-l);float:left;width:5.5em;margin-left:-6em;color:var(--soft);font-weight:400}}
+.lines{color:var(--ink);margin:0 0 18px}.key svg.ln{display:inline-block;width:34px;min-width:0;height:10px;margin-right:8px;vertical-align:0}
+</style></head><body>
+<section><span class="tab" style="margin-left:0"></span>
+<h1>홈팟 전송 구조</h1>
+<div class="key lines"><span><svg class="ln" viewBox="0 0 34 10" aria-hidden="true"><path d="M0 5H32" stroke="var(--red)" stroke-width="3" /></svg>소리</span><span><svg class="ln" viewBox="0 0 34 10" aria-hidden="true"><path d="M0 5H32" stroke="currentColor" stroke-width="1.5" /></svg>제어, 신호</span><span><svg class="ln" viewBox="0 0 34 10" aria-hidden="true"><path d="M0 5H32" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/></svg>평소엔 꺼짐</span></div>
+<figure><div class="scroll">
+<svg viewBox="0 0 760 806" role="img" aria-label="앱 소리가 Windows 출력, 홈팟 전송 프로그램, Wi-Fi 공유기를 거쳐 홈팟 두 대로 가고, PC 마이크가 테스트음을 다시 듣는 구조" font-family="Inter,'Noto Sans KR','Malgun Gothic',sans-serif" font-size="13" fill="currentColor">
+<defs>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+</defs>
+<rect x="20" y="16" width="720" height="462" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="40" y="44" font-size="15" font-weight="600">Windows 11 PC</text>
+<g fill="var(--box)" stroke="currentColor"><rect x="40" y="62" width="180" height="66" rx="6"/><rect x="275" y="62" width="190" height="66" rx="6"/><rect x="530" y="62" width="190" height="66" rx="6" stroke-dasharray="4 4"/></g>
+<text x="130" y="90" text-anchor="middle" font-weight="600">유튜브, 음악 앱</text><text x="130" y="110" text-anchor="middle" fill="var(--soft)">Chrome 확장: 화면 지연</text>
+<text x="370" y="90" text-anchor="middle" font-weight="600">Windows 소리 출력</text><text x="370" y="110" text-anchor="middle" fill="var(--soft)">전체 앱 소리</text>
+<text x="625" y="90" text-anchor="middle" font-weight="600">PC 스피커</text><text x="625" y="110" text-anchor="middle" fill="var(--soft)">전송 중 음소거</text>
+<path d="M465 95H528" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#k)"/>
+<rect x="40" y="186" width="680" height="134" rx="6" fill="var(--panel)"/>
+<text x="704" y="211" text-anchor="end" font-weight="600">소리 전송 (Bun)</text>
+<g fill="var(--box)" stroke="var(--slate)"><rect x="56" y="226" width="116" height="78" rx="6"/><rect x="189" y="226" width="116" height="78" rx="6"/><rect x="322" y="226" width="116" height="78" rx="6"/><rect x="455" y="226" width="116" height="78" rx="6"/><rect x="588" y="226" width="116" height="78" rx="6"/></g>
+<g text-anchor="middle"><g font-weight="600"><text x="114" y="249">캡처</text><text x="247" y="249">묶기</text><text x="380" y="249">재생 시각</text><text x="513" y="249">암호화</text><text x="646" y="249">전송</text></g>
+<g fill="var(--soft)"><text x="114" y="270">44.1kHz</text><text x="114" y="288">16비트 스테레오</text><text x="247" y="270">352샘플</text><text x="247" y="288">8ms씩</text><text x="380" y="270">홈팟 시계 기준</text><text x="380" y="288">두 대 동일</text><text x="513" y="270">ChaCha20-</text><text x="513" y="288">Poly1305</text><text x="646" y="270">RTP</text><text x="646" y="288">8ms마다</text></g></g>
+<g fill="none" stroke="var(--red)" stroke-width="3"><path d="M220 95H272" marker-end="url(#r)"/><path d="M370 128V158H114V223" marker-end="url(#r)"/><path d="M172 265H187" marker-end="url(#r)"/><path d="M305 265H320" marker-end="url(#r)"/><path d="M438 265H453" marker-end="url(#r)"/><path d="M571 265H586" marker-end="url(#r)"/><path d="M694 304V572H513" marker-end="url(#r)"/><path d="M300 604L236 672" marker-end="url(#r)"/><path d="M460 604L524 672" marker-end="url(#r)"/></g>
+<text x="242" y="150" text-anchor="middle">WASAPI loopback</text>
+<g fill="var(--box)" stroke="currentColor"><rect x="40" y="376" width="170" height="82" rx="6"/><rect x="275" y="376" width="210" height="82" rx="6"/><rect x="545" y="376" width="126" height="82" rx="6"/></g>
+<g text-anchor="middle"><g font-weight="600"><text x="125" y="402">PC 마이크</text><text x="380" y="402">홈팟 창 (HomePod.exe)</text><text x="608" y="402">AI, 스크립트</text></g>
+<g fill="var(--soft)"><text x="125" y="423">테스트음 FFT 검출</text><text x="125" y="442">좌우, 지연 판정</text><text x="380" y="423">시작, 음량, 테스트음</text><text x="380" y="442">HTML, Bun</text><text x="608" y="423">REST (HTTP)</text><text x="608" y="442">이 PC에서만</text></g></g>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M380 376V323" marker-end="url(#k)"/><path d="M210 417H272" marker-end="url(#k)"/><path d="M545 417H488" marker-end="url(#k)"/><path d="M330 478V537" marker-start="url(#k)" marker-end="url(#k)"/><path d="M430 478V537" marker-start="url(#k)" marker-end="url(#k)"/><path d="M150 724H110V461" stroke-dasharray="4 4" marker-end="url(#k)"/></g>
+<text x="390" y="353">명령</text><text x="241" y="409" text-anchor="middle">결과</text><text x="516" y="409" text-anchor="middle">제어</text>
+<text x="320" y="502" text-anchor="end">찾기 mDNS, UDP 5353</text><text x="320" y="522" text-anchor="end">제어 RTSP, TCP 7000</text>
+<text x="440" y="502">시계 PTP</text><text x="440" y="522">UDP 319, 320</text>
+<text x="604" y="560" text-anchor="middle" font-weight="600" fill="var(--red)">소리 RTP, UDP</text>
+<rect x="250" y="540" width="260" height="64" rx="10" fill="var(--panel)" stroke="var(--slate)"/><text x="380" y="577" text-anchor="middle" font-size="15" font-weight="600">집 Wi-Fi 공유기</text>
+
+<text x="380" y="650" text-anchor="middle" font-weight="600" fill="var(--red)">두 대에 같은 소리</text>
+<g><ellipse cx="210" cy="724" rx="60" ry="48" fill="var(--slate)"/><ellipse cx="210" cy="687" rx="33" ry="9" fill="var(--box)" stroke="var(--slate)" stroke-width="2"/><ellipse cx="550" cy="724" rx="60" ry="48" fill="var(--slate)"/><ellipse cx="550" cy="687" rx="33" ry="9" fill="var(--box)" stroke="var(--slate)" stroke-width="2"/></g>
+<g text-anchor="middle" fill="var(--bg)" font-size="26" font-weight="600"><text x="210" y="739">L</text><text x="550" y="739">R</text></g>
+<path d="M276 724H484" stroke="currentColor" stroke-width="1.5" marker-start="url(#k)" marker-end="url(#k)"/>
+<g text-anchor="middle"><text x="380" y="714">스테레오 페어</text><text x="380" y="745" fill="var(--soft)">좌우 시간 차 0.03초 이하</text><text x="210" y="794" font-weight="600">HomePod mini, 왼쪽</text><text x="550" y="794" font-weight="600">HomePod mini, 오른쪽</text></g>
+<text x="120" y="600">테스트음</text>
+</svg></div>
+</figure></section>
+
+<section class="shade"><h2>구간별 프로토콜과 기술</h2>
+<table class="stack"><thead><tr><th>구간</th><th>하는 일</th><th>프로토콜, 기술</th><th>코드</th></tr></thead><tbody id="t"></tbody></table></section>
+
+<script>{
+const rows=[
+["홈팟 찾기","홈팟, 스테레오 페어 검색","mDNS (Bonjour), UDP 5353","app/discovery.js"],
+["페어링","암호 키 생성 (PIN 없음)","HomeKit 임시 페어링, SRP","app/crypto.js"],
+["제어","재생 준비, 음량, 연결 유지","RTSP, TCP 7000, plist","app/receiver.js, app/plist.js"],
+["시계 맞춤","홈팟 한 대의 시계가 기준","PTP, UDP 319와 320","app/clock.js"],
+["소리 가로채기","Windows 출력 복사","WASAPI loopback, 44.1kHz 16비트","app/windows.js"],
+["소리 전송","352샘플(8ms) 단위 암호화, 재전송","PCM, ChaCha20-Poly1305, RTP (UDP)","app/stream.js, app/sound.js"],
+["홈팟 창","시작, 중지, 음량, 테스트음","HTML, Edge 앱 창, WebSocket","app/main.js, app/window.html"],
+["볼륨 키","Windows 볼륨과 홈팟 음량 연동","Core Audio (Bun FFI)","app/volume.js"],
+["REST 제어","창의 모든 요소 조작","HTTP와 JSON, 127.0.0.1:8765","app/server.js"],
+["마이크 확인","왼쪽 낮은 음, 오른쪽 높은 음 구분","FFT, WinMM 녹음","app/listen.js"],
+["유튜브 싱크","영상 프레임 지연 표시, 홈팟 음량","Chrome 확장 (Manifest V3), Canvas","youtube/sync.js"]];
+const head=["구간","하는 일","기술","코드"];
+document.getElementById("t").innerHTML=rows.map(r=>"<tr>"+r.map((c,i)=>`<td data-l="${head[i]}">${i==3?c.split(", ").map(f=>`<code>${f}</code>`).join("<br>"):c}</td>`).join("")+"</tr>").join("");
+}</script></body></html>

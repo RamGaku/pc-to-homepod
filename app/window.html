@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홈팟으로 PC 소리 보내기</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='17' rx='14' ry='12' fill='%232e6f8e'/><ellipse cx='16' cy='8.500' rx='8' ry='2.500' fill='white'/></svg>">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f7f8, #14191d); --box: light-dark(#fff, #1e252a); --line: light-dark(#d9dee2, #333d44);
+    --ink: light-dark(#16191c, #eef2f4); --soft: light-dark(#5b666e, #a3b0b8); --main: light-dark(#1f6688, #7cc0e0);
+    --green: light-dark(#1a7f37, #56d071); --amber: light-dark(#8a5a00, #e3b341); --red: light-dark(#c21f2b, #ff7b72);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px; background: var(--bg); color: var(--ink); font: 14px/1.5 "Malgun Gothic", sans-serif; user-select: none; }
+  h1 { margin: 0; font-size: 18px; }
+  h1::before { content: "●"; margin-right: 8px; }
+  h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  section { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--box); }
+  p { margin: 0; }
+  button { padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: inherit; font: inherit; cursor: pointer; }
+  button:hover:enabled { border-color: var(--main); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+  #start_stop { width: 100%; margin: 12px 0 8px; padding: 12px; border: 0; background: var(--main); color: light-dark(#fff, #10191e); font-size: 17px; font-weight: 700; }
+  label { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  label:has(:disabled) { color: var(--soft); }
+  input { accent-color: var(--main); }
+  .tests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  small { display: block; color: var(--soft); font-size: 12px; }
+  .volume { display: flex; align-items: center; gap: 12px; }
+  .volume input { flex: 1; min-width: 0; }
+  output { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  #detail { min-height: 21px; color: var(--soft); }
+  #note { margin-top: 8px; white-space: pre-line; }
+  #note:empty { display: none; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; width: 0; height: 100%; background: var(--main); }
+  .grey { color: var(--soft); } .green { color: var(--green); } .amber { color: var(--amber); } .red { color: var(--red); }
+</style>
+</head>
+<body>
+<h1 id="status"></h1>
+<p id="detail"></p>
+<button id="start_stop"></button>
+<label><input type="checkbox" id="mute_pc"><span></span></label>
+<label><input type="checkbox" id="low_delay"><span></span></label>
+<section>
+  <h2>테스트음</h2>
+  <div class="tests"><button id="test_left">왼쪽<small>낮은 음</small></button><button id="test_right">오른쪽<small>높은 음</small></button><button id="test_both">양쪽<small>동시에</small></button></div>
+  <label><input type="checkbox" id="listen"><span></span></label>
+  <p id="note"></p>
+</section>
+<section>
+  <h2>홈팟 음량</h2>
+  <div class="volume"><input type="range" id="volume" min="0" max="100" aria-label="홈팟 음량"><output id="percent"></output></div>
+  <label><input type="checkbox" id="mute_homepod"><span></span></label>
+</section>
+<section>
+  <h2>PC 소리</h2>
+  <div class="bar"><i id="pc_level"></i></div>
+</section>
+<script>
+const at = (id) => document.getElementById(id);
+const STATES = { stopped: ["꺼짐", "grey"], starting: ["연결 중", "amber"], streaming: ["전송 중", "green"], stopping: ["멈추는 중", "amber"] };
+const use = (id, value) => fetch(`/ui/${id}`, { method: "POST", body: value === undefined ? "" : JSON.stringify({ value }) });
+let dragging = 0; // until when the slider belongs to the person moving it
+
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function show({ elements, failed, note }) {
+  for (const { id, type, label, value, enabled } of elements) {
+    const element = at(id);
+    if (!element) continue;
+    if (type === "button" || type === "checkbox" || type === "slider") element.disabled = !enabled;
+    if (id === "start_stop") setText(element, label);
+    if (id === "detail") setText(element, value);
+    if (type === "checkbox") {
+      element.checked = value;
+      setText(element.nextElementSibling, label);
+    }
+    if (type === "slider" && Date.now() > dragging) {
+      element.value = value;
+      setText(at("percent"), `${value}%`);
+    }
+    if (type === "meter") element.style.width = `${value}%`;
+    if (id === "status") {
+      const [text, colour] = failed ? ["문제 생김", "red"] : STATES[value];
+      setText(element, text);
+      element.className = colour;
+    }
+  }
+  setText(at("note"), note.text);
+  at("note").className = note.colour;
+}
+
+for (const button of document.querySelectorAll("button")) button.addEventListener("click", () => use(button.id));
+for (const box of document.querySelectorAll("[type=checkbox]")) box.addEventListener("change", () => use(box.id, box.checked));
+at("volume").addEventListener("input", (event) => {
+  dragging = Date.now() + 500;
+  setText(at("percent"), `${event.target.value}%`);
+  use("volume", Number(event.target.value));
+});
+
+const live = new WebSocket(`ws://${location.host}/live`);
+live.onmessage = ({ data }) => {
+  const news = JSON.parse(data);
+  if (news.close) window.close();
+  else show(news);
+};
+live.onclose = () => {
+  window.close();
+  show({ elements: [{ id: "status", type: "text", value: "stopped" }, { id: "detail", type: "text", value: "프로그램 꺼짐. HomePod를 다시 실행" }], failed: true, note: { text: "", colour: "grey" } });
+};
+</script>
+</body>
+</html>

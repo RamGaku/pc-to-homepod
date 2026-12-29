@@ -1,0 +1,9 @@
+{
+  "name": "homepod",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build --compile --minify-syntax app/main.js app/sound.js app/ear.js --outfile HomePod.exe --windows-hide-console --windows-title HomePod",
+    "test": "bun test app"
+  }
+}
