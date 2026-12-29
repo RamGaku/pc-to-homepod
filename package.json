@@ -1,5 +1,6 @@
 {
-  "name": "homepod",
+  "name": "pc-to-homepod",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

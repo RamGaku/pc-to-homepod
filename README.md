@@ -1,4 +1,4 @@
-# homepodmini_driver
+# pc-to-homepod
 
 Windows PC 소리를 HomePod mini 스테레오 페어로 보내는 프로그램 (AirPlay 2, Wi-Fi).
 
@@ -84,3 +84,6 @@ HomePod mini(AudioAccessory5,1) 두 대, 버전 27.2.1, Windows 11. 홈팟은 �
 1. `chrome://extensions`에서 "홈팟 유튜브 싱크" 제거
 2. 이 폴더 삭제
 3. Bun이 필요 없으면 `winget uninstall Oven-sh.Bun`
+
+## 라이선스
+[MIT](LICENSE)
