@@ -56,6 +56,7 @@ let note = { text: "", colour: "grey" };
 let link = null;
 let output = null;
 let statistics = null;
+let lastLost = null; // why and when a HomePod last dropped the connection
 const options = { mute_pc: true, low_delay: true, listen: true, mute_homepod: false };
 
 const loudness = () => (options.mute_homepod ? 0 : volume / 100);
@@ -96,6 +97,7 @@ async function stop() {
 
 async function onLost(reason) {
   if (state !== "streaming") return;
+  lastLost = `${reason}, ${new Date().toLocaleString("sv")}`;
   await stop();
   // A HomePod that says nothing is out of reach; one that closes the connection plays for another device.
   if (reason === "timeout" || /UNREACH|TIMEDOUT/.test(reason)) await start();
@@ -196,7 +198,7 @@ const elements = new Map([
   tone("left"), tone("right"), tone("both"),
   checkbox("listen", "마이크로 확인 (녹음 저장 안 함)", () => !playing),
   { id: "test_result", type: "text", label: "마지막 테스트 결과", read: () => testResult },
-  { id: "statistics", type: "text", label: "전송 기록", read: () => statistics },
+  { id: "statistics", type: "text", label: "전송 기록", read: () => statistics && { ...statistics, last_lost: lastLost } },
   { id: "volume", type: "slider", label: "홈팟 음량", read: () => Math.round(volume), use: (value) => setVolume(value), check: percent },
   checkbox("mute_homepod", "홈팟 음소거", undefined, setSilent),
   { id: "pc_level", type: "meter", label: "PC 소리", read: () => Math.round(100 * Math.sqrt(level)) },

@@ -45,14 +45,14 @@ class Channel {
       }
     });
     this.socket.on("error", (error) => (this.error = error));
-    this.socket.on("close", () => onClose(this.error));
+    this.socket.on("close", () => onClose((this.lost = this.error ?? new Error("closed"))));
   }
 
   ready() {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("timeout")), TIMEOUT);
+      const timer = setTimeout(() => this.socket.destroy(new Error("timeout")), TIMEOUT);
       this.socket.once("connect", () => (clearTimeout(timer), resolve()));
-      this.socket.once("close", () => (clearTimeout(timer), reject(this.error ?? new Error("closed"))));
+      this.socket.once("close", () => (clearTimeout(timer), reject(this.lost)));
     });
   }
 
@@ -107,8 +107,7 @@ export class Receiver {
   }
 
   async connect() {
-    this.control = new Channel(this.host, this.port, (message) => this.#waiting.shift()?.resolve(message), (error) => {
-      const lost = error ?? new Error("closed");
+    this.control = new Channel(this.host, this.port, (message) => this.#waiting.shift()?.resolve(message), (lost) => {
       this.#waiting.splice(0).forEach(({ reject }) => reject(lost));
       if (!this.#closed) this.onLost?.(lost);
     });
@@ -147,6 +146,8 @@ export class Receiver {
       ...headers,
     };
     const lines = Object.entries(all).map(([name, value]) => `${name}: ${value}\r\n`).join("");
+    // A closed connection reports nothing any more, so waiting for an answer would never end.
+    if (this.control.lost) throw this.control.lost;
     let timer;
     const answer = await new Promise((resolve, reject) => {
       this.#waiting.push({ resolve, reject });
